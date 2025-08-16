@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="bn" class="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>জ্ঞান পরীক্ষা - কুইজ পোর্টাল</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Tiro+Bangla:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    
+    <link rel="stylesheet" href="style.css">
+
+</head>
+<body class="antialiased">
+
+    <div id="loader" class="loader-backdrop" style="display: none;"><div class="loader"></div></div>
+
+    <header class="py-4 px-6 flex justify-between items-center border-b border-[var(--border)] bg-[var(--foreground)] sticky top-0 z-30">
+        <div class="flex items-center gap-4">
+            <img id="schoolLogo" src="" alt="School Logo" class="h-10 w-10 hidden">
+            <div>
+                <h1 id="portalTitleNav" class="text-2xl md:text-3xl title-font text-[var(--accent)]">জ্ঞান পরীক্ষা</h1>
+                <p id="portalAnnouncement" class="text-sm md:text-base mt-1 text-[var(--text-secondary)]">বার্ষিক কুইজ প্রতিযোগিতা</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <div class="theme-switch-wrapper">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                <label class="theme-switch" for="theme-toggle">
+                    <input type="checkbox" id="theme-toggle" />
+                    <div class="slider round"></div>
+                </label>
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            </div>
+            <span id="userGreeting" class="text-slate-600 font-bold mr-4 hidden"></span>
+            <button id="logoutButton" class="action-button !w-auto !text-sm !py-2 !px-4 hidden !bg-red-500 hover:!bg-red-600">লগআউট</button>
+            <button id="adminLoginButton" class="action-button !w-auto !text-sm !py-2 !px-4 !bg-amber-500 hover:!bg-amber-600">অ্যাডমিন</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- Student Views -->
+        <div id="studentLoginView" class="view container max-w-lg mx-auto p-4 mt-12"><div class="card"><h2 class="text-3xl font-bold mb-2 title-font text-center">Start Your Quest</h2><p id="loginPageMessage" class="text-center text-[var(--text-secondary)] mb-6"></p><form id="studentLoginForm"><select id="studentClass" class="input-field" required><option value="">Select Your Class</option></select><input type="number" id="studentRoll" class="input-field" placeholder="Participant ID (Roll)" required><input type="password" id="studentPin" class="input-field" placeholder="Access Code (PIN)" required><button type="submit" class="action-button mt-2">Start Quiz</button><p id="loginError" class="text-red-500 mt-4 hidden text-center font-bold"></p></form></div></div>
+        
+        <div id="studentDashboardView" class="view container max-w-6xl mx-auto p-4 mt-8">
+            <div class="flex border-b border-[var(--border)] mb-6">
+                <button id="activeQuizzesTabBtn" class="tab-button active">Active Quizzes</button>
+                <button id="myResultsTabBtn" class="tab-button">My Results</button>
+            </div>
+            <div id="studentDashboardContent">
+                <div id="activeQuizzesContent">
+                    <h2 class="text-4xl title-font text-center mb-2">সক্রিয় কুইজসমূহ</h2>
+                    <p id="dashboardWelcomeMessage" class="text-center text-[var(--text-secondary)] mb-8"></p>
+                    <div id="activeQuizzesList" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+                </div>
+                <div id="myResultsContent" class="hidden">
+                    <h2 class="text-4xl title-font text-center mb-8">আমার ফলাফল</h2>
+                    <div id="myResultsList" class="table-wrapper"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="quizView" class="view container max-w-3xl mx-auto p-4 mt-8"><div class="card"><div class="flex justify-between items-center mb-4 font-bold"><p>Score: <span id="currentScore" class="title-font text-2xl text-[var(--accent)]">0</span></p><p>Question <span id="questionNumber">1</span>/<span id="totalQuestions">0</span></p><span id="quizTimer" class="title-font text-2xl text-[var(--accent)]">00:00</span></div><div class="h-2.5 w-full rounded-full bg-gray-200 dark:bg-gray-700 mb-6"><div id="progressBar" class="bg-[var(--accent)] h-2.5 rounded-full" style="width: 100%; transition: all 0.5s;"></div></div><h2 id="questionText" class="text-2xl font-bold mb-6 leading-tight">Loading question...</h2><div id="optionsContainer" class="space-y-3"></div><div class="mt-8 flex justify-between"><button id="prevQuestionBtn" class="action-button !w-auto !bg-slate-500 hover:!bg-slate-600">পূর্ববর্তী</button><button id="nextQuestionBtn" class="action-button !w-auto">পরবর্তী</button><button id="submitQuizBtn" class="action-button !w-auto hidden !bg-green-500 hover:!bg-green-600">জমা দিন</button></div></div></div>
+        <div id="resultView" class="view container max-w-2xl mx-auto p-4 mt-8"><div class="card text-center"><h2 class="text-5xl title-font mb-4 text-[var(--accent)]">Quest Complete!</h2><p class="text-3xl font-bold my-4">Final Score: <span id="finalScore">0</span> / <span id="finalTotal">0</span></p><div class="max-w-md mx-auto my-6"><canvas id="resultChartCanvas"></canvas></div><div class="flex gap-4 mt-6"><button id="reviewAnswersBtn" class="action-button !bg-indigo-500 hover:!bg-indigo-600">Review Answers</button><button id="backToDashboardBtn" class="action-button">Back to Dashboard</button></div></div></div>
+
+        <!-- Admin View -->
+        <div id="adminDashboardView" class="view">
+            <div class="flex h-screen bg-[var(--background)]">
+                <aside id="adminSidebar" class="w-64 bg-[#0f172a] text-white p-4 flex flex-col">
+                    <h2 class="text-2xl font-bold title-font mb-8">Admin Panel</h2>
+                    <nav class="flex flex-col gap-2">
+                        <a href="#" data-tab="dashboard" class="sidebar-link active"><svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>Dashboard</a>
+                        <a href="#" data-tab="manage-quizzes" class="sidebar-link"><svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>Quizzes</a>
+                        <a href="#" data-tab="manage-participants" class="sidebar-link"><svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>Participants</a>
+                        <a href="#" data-tab="manage-clubs" class="sidebar-link"><svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A8 8 0 0117.657 18.657z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.879 16.121A3 3 0 1014.12 11.88l-4.242 4.242z"></path></svg>Clubs</a>
+                        <a href="#" data-tab="view-results" class="sidebar-link"><svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>Results</a>
+                        <a href="#" data-tab="manage-admins" class="sidebar-link" data-role="SuperAdmin"><svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M15 21a6 6 0 00-9-5.197M4 7a4 4 0 118 0 4 4 0 01-8 0z"></path></svg>Admin Management</a>
+                        <a href="#" data-tab="activity-log" class="sidebar-link" data-role="SuperAdmin"><svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>Activity Log</a>
+                        <a href="#" data-tab="website-settings" class="sidebar-link" data-role="SuperAdmin"><svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>Settings</a>
+                    </nav>
+                </aside>
+
+                <div class="flex-1 p-8 overflow-y-auto">
+                    <div id="tab-dashboard" class="admin-tab-content"></div>
+                    <div id="tab-manage-quizzes" class="admin-tab-content hidden"></div>
+                    <div id="tab-manage-clubs" class="admin-tab-content hidden"></div>
+                    <div id="tab-manage-participants" class="admin-tab-content hidden"></div>
+                    <div id="tab-view-results" class="admin-tab-content hidden"></div>
+                    <div id="tab-manage-admins" class="admin-tab-content hidden" data-role="SuperAdmin"></div>
+                    <div id="tab-activity-log" class="admin-tab-content hidden" data-role="SuperAdmin"></div>
+                    <div id="tab-website-settings" class="admin-tab-content hidden" data-role="SuperAdmin"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <div id="confirmationModal" class="modal-backdrop hidden"><div class="modal-content w-11/12 max-w-md relative custom-modal"><h2 id="confirmationTitle" class="text-2xl font-bold mb-4 title-font">Are you sure?</h2><p id="confirmationMessage"></p><div class="modal-actions"><button id="confirmCancelBtn" class="action-button !bg-slate-500">Cancel</button><button id="confirmOkBtn" class="action-button !bg-red-500">Confirm</button></div></div></div>
+    <div id="adminLoginModal" class="modal-backdrop hidden"><div class="modal-content w-11/12 max-w-md relative"><h2 class="text-3xl font-bold mb-4 title-font">Admin Access</h2><form id="adminLoginForm"><input type="text" id="adminId" class="input-field" placeholder="Enter Admin ID" required><input type="password" id="adminPassword" class="input-field" placeholder="Enter Admin Password" required><button type="submit" class="action-button mt-2">Login</button><p id="adminLoginError" class="text-red-500 mt-4 hidden text-center font-bold"></p></form><button id="closeAdminModal" class="absolute top-4 right-4 text-2xl font-bold text-slate-500 hover:text-red-500">&times;</button></div></div>
+    <div id="clubModal" class="modal-backdrop hidden"><div class="modal-content w-11/12 max-w-lg relative"><h2 id="clubModalTitle" class="text-3xl font-bold mb-4 title-font">Add Club</h2><form id="clubForm"><input type="hidden" id="clubId"><input type="text" id="clubName" class="input-field" placeholder="Club Name" required><input type="text" id="clubLogo" class="input-field" placeholder="Club Logo URL" required><div class="flex gap-4 mt-4"><button type="button" id="closeClubModalBtn" class="action-button !bg-slate-500">Cancel</button><button type="submit" class="action-button">Save Club</button></div></form></div></div>
+    <div id="participantModal" class="modal-backdrop hidden"><div class="modal-content w-11/12 max-w-lg relative"><h2 id="participantModalTitle" class="text-3xl font-bold mb-4 title-font">Add Participant</h2><form id="participantForm"><input type="hidden" id="originalRoll"><select id="participantClass" class="input-field" required><option value="">Select Class</option></select><input type="number" id="participantRoll" class="input-field" placeholder="Roll" required><input type="text" id="participantName" class="input-field" placeholder="Name" required><input type="text" id="participantPin" class="input-field" placeholder="PIN" required><div class="flex gap-4 mt-4"><button type="button" id="closeParticipantModalBtn" class="action-button !bg-slate-500">Cancel</button><button type="submit" class="action-button">Save Participant</button></div></form></div></div>
+    <div id="quizEditModal" class="modal-backdrop hidden"><div class="modal-content w-11/12 max-w-4xl relative"><h2 id="quizEditModalTitle" class="text-3xl font-bold mb-4 title-font">Edit Quiz</h2><form id="quizEditForm" class="space-y-6"></form><button id="closeQuizEditModal" class="absolute top-4 right-4 text-2xl font-bold text-slate-500 hover:text-red-500">&times;</button></div></div>
+    <div id="quizAnalysisModal" class="modal-backdrop hidden"><div class="modal-content w-11/12 max-w-5xl relative"><h2 id="quizAnalysisTitle" class="text-3xl font-bold mb-4 title-font">Quiz Analysis</h2><div id="quizAnalysisContent"></div><button id="closeQuizAnalysisModal" class="absolute top-4 right-4 text-2xl font-bold text-slate-500 hover:text-red-500">&times;</button></div></div>
+    <div id="answerReviewModal" class="modal-backdrop hidden"><div class="modal-content w-11/12 max-w-3xl relative"><h2 id="answerReviewTitle" class="text-3xl font-bold mb-4 title-font">Answer Review</h2><div id="answerReviewContent" class="space-y-4"></div><button id="closeAnswerReviewModal" class="absolute top-4 right-4 text-2xl font-bold text-slate-500 hover:text-red-500">&times;</button></div></div>
+    <div id="adminModal" class="modal-backdrop hidden"><div class="modal-content w-11/12 max-w-lg relative"><h2 id="adminModalTitle" class="text-3xl font-bold mb-4 title-font">Add Admin</h2><form id="adminForm"><input type="hidden" id="originalAdminId"><input type="text" id="formAdminId" class="input-field" placeholder="Admin ID (e.g., teacher01)" required><input type="text" id="formAdminName" class="input-field" placeholder="Full Name" required><input type="password" id="formAdminPassword" class="input-field" placeholder="Password (leave blank to keep unchanged)"><select id="formAdminRole" class="input-field" required><option value="Teacher">Teacher</option><option value="SuperAdmin">SuperAdmin</option></select><input type="text" id="formAdminClasses" class="input-field" placeholder="Assigned Classes (comma-separated, e.g., Class 6,Class 7)"><div class="flex gap-4 mt-4"><button type="button" id="closeAdminModalBtn" class="action-button !bg-slate-500">Cancel</button><button type="submit" class="action-button">Save Admin</button></div></form></div></div>
+
+    <script>
+        // --- CONFIGURATION ---
+        const API_URL = "https://script.google.com/macros/s/AKfycbyFxRRQl7tsRhyrTforII6g0hoQePBKm9IsQSLoFmtbwxFiKdsl4AVvsMWFeb7BwvA/exec"; 
+
+        // --- GLOBAL STATE ---
+        let currentQuizData = {}, currentQuestionIndex = 0, userAnswers = {}, quizTimerInterval, resultChart, lastResultId, websiteSettings = {};
+        let adminDashboardCache = {};
+        let quizInProgress = false;
+        let adminCharts = {};
+
+        // --- DOM ELEMENTS ---
+        const allDOMElements = {};
+        [
+            'loader', 'portalTitleNav', 'portalAnnouncement', 'userGreeting', 'logoutButton', 'adminLoginButton', 'theme-toggle',
+            'studentLoginView', 'studentLoginForm', 'studentClass', 'studentRoll', 'studentPin', 'loginError', 
+            'studentDashboardView', 'activeQuizzesList', 'myResultsList', 'activeQuizzesTabBtn', 'myResultsTabBtn', 'activeQuizzesContent', 'myResultsContent',
+            'quizView', 'currentScore', 'questionNumber', 'totalQuestions', 'quizTimer', 'progressBar', 'questionText', 'optionsContainer', 'prevQuestionBtn', 'nextQuestionBtn', 'submitQuizBtn', 
+            'resultView', 'finalScore', 'finalTotal', 'resultChartCanvas', 'reviewAnswersBtn', 'backToDashboardBtn', 
+            'adminDashboardView', 'adminLoginModal', 'adminLoginForm', 'adminId', 'adminPassword', 'adminLoginError', 'closeAdminModal', 
+            'clubModal', 'clubModalTitle', 'clubForm', 'clubId', 'clubName', 'clubLogo', 'closeClubModalBtn', 
+            'participantModal', 'participantModalTitle', 'participantForm', 'originalRoll', 'participantClass', 'participantRoll', 'participantName', 'participantPin', 'closeParticipantModalBtn', 
+            'quizEditModal', 'quizEditModalTitle', 'quizEditForm', 'closeQuizEditModal', 
+            'quizAnalysisModal', 'quizAnalysisTitle', 'quizAnalysisContent', 'closeQuizAnalysisModal', 
+            'answerReviewModal', 'answerReviewTitle', 'answerReviewContent', 'closeAnswerReviewModal', 
+            'confirmationModal', 'confirmationTitle', 'confirmationMessage', 'confirmCancelBtn', 'confirmOkBtn', 
+            'loginPageMessage', 'dashboardWelcomeMessage', 'schoolLogo', 
+            'adminModal', 'adminModalTitle', 'adminForm', 'originalAdminId', 'formAdminId', 'formAdminName', 'formAdminPassword', 'formAdminRole', 'formAdminClasses', 'closeAdminModalBtn'
+        ].forEach(id => {
+            allDOMElements[id] = document.getElementById(id);
+        });
+
+        // --- API HELPER ---
+        async function callApi(action, payload = {}) {
+            allDOMElements.loader.style.display = 'flex';
+            try {
+                if (!API_URL || API_URL.includes("PASTE_YOUR_NEW_WEB_APP_URL_HERE")) {
+                    throw new Error("API URL is not set. Please deploy your Apps Script and paste the new URL in the API_URL variable.");
+                }
+                const adminInfo = JSON.parse(sessionStorage.getItem('userData'));
+                const userType = sessionStorage.getItem('userType');
+                const body = { action, payload };
+                if (userType === 'admin' && adminInfo) {
+                    body.adminInfo = { id: adminInfo.id, name: adminInfo.name, role: adminInfo.role };
+                }
+
+                const response = await fetch(API_URL, { method: 'POST', body: JSON.stringify(body), redirect: 'follow', headers: {'Content-Type': 'text/plain;charset=utf-8'} });
+                
+                if (!response.ok) throw new Error(`Network response was not ok: ${response.statusText}`);
+                const result = await response.json();
+                if (result.result === 'error') throw new Error(result.message || 'An unknown API error occurred.');
+                return result;
+            } catch (error) {
+                console.error('API Call Failed:', error);
+                let errorMessage = error.message;
+                if (error instanceof TypeError && error.message.includes('Failed to fetch')) {
+                    errorMessage = "Could not connect to the server. Please check your internet connection and ensure the API URL is correct and the Apps Script is deployed correctly with public access.";
+                }
+                showConfirmationModal({ title: 'Error', message: errorMessage, okText: 'OK', cancelable: false });
+                return null;
+            } finally {
+                allDOMElements.loader.style.display = 'none';
+            }
+        }
+
+        // --- CUSTOM MODAL ---
+        function showConfirmationModal({ title, message, okText = 'Confirm', cancelText = 'Cancel', onConfirm, onCancel, cancelable = true }) {
+            allDOMElements.confirmationTitle.textContent = title;
+            allDOMElements.confirmationMessage.textContent = message;
+            allDOMElements.confirmOkBtn.textContent = okText;
+            allDOMElements.confirmCancelBtn.textContent = cancelText;
+            allDOMElements.confirmCancelBtn.style.display = cancelable ? 'block' : 'none';
+            allDOMElements.confirmationModal.classList.remove('hidden');
+
+            const okHandler = () => {
+                allDOMElements.confirmationModal.classList.add('hidden');
+                if (onConfirm) onConfirm();
+                cleanup();
+            };
+            const cancelHandler = () => {
+                allDOMElements.confirmationModal.classList.add('hidden');
+                if (onCancel) onCancel();
+                cleanup();
+            };
+            const cleanup = () => {
+                allDOMElements.confirmOkBtn.removeEventListener('click', okHandler);
+                allDOMElements.confirmCancelBtn.removeEventListener('click', cancelHandler);
+            };
+
+            allDOMElements.confirmOkBtn.addEventListener('click', okHandler, { once: true });
+            allDOMElements.confirmCancelBtn.addEventListener('click', cancelHandler, { once: true });
+        }
+
+        // --- VIEW MANAGEMENT ---
+        function showView(viewId) {
+            document.querySelectorAll('.view').forEach(view => view.style.display = 'none');
+            allDOMElements[viewId].style.display = 'block';
+        }
+
+        // --- AUTH & SESSION ---
+        function checkSession() {
+            const userType = sessionStorage.getItem('userType');
+            const userData = JSON.parse(sessionStorage.getItem('userData'));
+            
+            loadInitialData().then(() => {
+                if (userType === 'student' && userData) {
+                    allDOMElements.userGreeting.textContent = `স্বাগতম, ${userData.name}`;
+                    [allDOMElements.userGreeting, allDOMElements.logoutButton].forEach(el => el.style.display = 'inline-block');
+                    allDOMElements.adminLoginButton.style.display = 'none';
+                    showView('studentDashboardView');
+                    loadActiveQuizzes();
+                    loadStudentHistory();
+                } else if (userType === 'admin' && userData) {
+                    allDOMElements.userGreeting.textContent = `স্বাগতম, ${userData.name} (${userData.role})`;
+                    [allDOMElements.userGreeting, allDOMElements.logoutButton].forEach(el => el.style.display = 'inline-block');
+                    allDOMElements.adminLoginButton.style.display = 'none';
+                    
+                    document.querySelectorAll('[data-role="SuperAdmin"]').forEach(el => {
+                        el.style.display = userData.role === 'SuperAdmin' ? '' : 'none';
+                    });
+
+                    showView('adminDashboardView');
+                    loadAdminDashboard();
+                } else {
+                    [allDOMElements.userGreeting, allDOMElements.logoutButton].forEach(el => el.style.display = 'none');
+                    allDOMElements.adminLoginButton.style.display = 'inline-block';
+                    showView('studentLoginView');
+                }
+            });
+        }
+        
+        // --- INITIAL DATA LOAD ---
+        async function loadInitialData() {
+            const [contentResult, classesResult] = await Promise.all([
+                callApi('getWebsiteContent'),
+                callApi('getClassList')
+            ]);
+            if (contentResult) {
+                websiteSettings = contentResult.data;
+                document.title = websiteSettings.portaltitle || 'জ্ঞান পরীক্ষা - কুইজ পোর্টাল';
+                allDOMElements.portalTitleNav.textContent = websiteSettings.portaltitle || 'জ্ঞান পরীক্ষা';
+                allDOMElements.portalAnnouncement.textContent = websiteSettings.portalannouncement || 'বার্ষিক কুইজ প্রতিযোগিতা';
+                allDOMElements.loginPageMessage.textContent = websiteSettings.loginpagemessage || '';
+                allDOMElements.dashboardWelcomeMessage.textContent = websiteSettings.dashboardwelcomemessage || '';
+                if (websiteSettings.schoollogourl) {
+                    allDOMElements.schoolLogo.src = websiteSettings.schoollogourl;
+                    allDOMElements.schoolLogo.style.display = 'block';
+                } else {
+                    allDOMElements.schoolLogo.style.display = 'none';
+                }
+                document.documentElement.style.setProperty('--accent', websiteSettings.themecolorprimary || '#0ea5e9');
+            }
+            if (classesResult) {
+                const classSelects = [allDOMElements.studentClass, allDOMElements.participantClass];
+                classSelects.forEach(select => {
+                    const currentVal = select.value;
+                    select.innerHTML = '<option value="">Select Class</option>';
+                    classesResult.data.forEach(className => {
+                        select.innerHTML += `<option value="${className}">${className}</option>`;
+                    });
+                    select.value = currentVal;
+                });
+            }
+        }
+
+        // --- STUDENT: DASHBOARD & QUIZ LOGIC ---
+        async function loadActiveQuizzes() {
+            allDOMElements.activeQuizzesList.innerHTML = '';
+            const userData = JSON.parse(sessionStorage.getItem('userData'));
+            const result = await callApi('getActiveQuizzes', { className: userData.className, studentRoll: userData.roll });
+            if (result && result.data.length > 0) {
+                result.data.forEach(quiz => {
+                    const quizCard = document.createElement('div');
+                    quizCard.className = 'card !p-0 overflow-hidden';
+                    quizCard.innerHTML = `
+                        <img src="${quiz.clublogourl || 'https://placehold.co/600x400/0ea5e9/ffffff?text=' + encodeURIComponent(quiz.clubname)}" class="w-full h-40 object-cover">
+                        <div class="p-4">
+                            <h3 class="text-2xl title-font">${quiz.quiztitle}</h3>
+                            <p class="font-bold text-[var(--accent)]">${quiz.clubname}</p>
+                            <p class="text-sm text-[var(--text-secondary)]">Questions: ${quiz.totalquestions} | Time: ${quiz.timelimitminutes} mins</p>
+                            <button class="action-button mt-4" ${quiz.isCompleted ? 'disabled' : ''}>${quiz.isCompleted ? 'Completed' : 'Start Quest'}</button>
+                        </div>`;
+                    if (!quiz.isCompleted) {
+                        quizCard.querySelector('button').onclick = () => startQuiz(quiz);
+                    }
+                    allDOMElements.activeQuizzesList.appendChild(quizCard);
+                });
+            } else {
+                allDOMElements.activeQuizzesList.innerHTML = '<p class="text-center text-[var(--text-secondary)] col-span-full">No active quizzes available for your class at the moment.</p>';
+            }
+        }
+
+        async function loadStudentHistory() {
+            const userData = JSON.parse(sessionStorage.getItem('userData'));
+            const result = await callApi('getStudentHistory', { studentRoll: userData.roll, studentClass: userData.className });
+            const listEl = allDOMElements.myResultsList;
+            if (result && result.data.length > 0) {
+                let table = `<table class="table-auto"><thead><tr><th>Quiz Title</th><th>Score</th><th>Date</th><th>Action</th></tr></thead><tbody>`;
+                result.data.forEach(res => {
+                    table += `
+                        <tr>
+                            <td>${res.quizTitle}</td>
+                            <td><span class="font-bold">${res.score} / ${res.totalQuestions}</span></td>
+                            <td>${new Date(res.timestamp).toLocaleString()}</td>
+                            <td><button class="student-review-btn action-button !w-auto !text-xs !py-1 !px-2" data-result-id="${res.resultId}">Review</button></td>
+                        </tr>
+                    `;
+                });
+                table += `</tbody></table>`;
+                listEl.innerHTML = table;
+            } else {
+                listEl.innerHTML = `<div class="card text-center"><p>You have not attempted any quizzes yet.</p></div>`;
+            }
+        }
+        
+        function resetQuizState() {
+            clearInterval(quizTimerInterval);
+            currentQuizData = {};
+            currentQuestionIndex = 0;
+            userAnswers = {};
+            quizInProgress = false;
+        }
+
+        async function startQuiz(quiz) {
+            const userData = JSON.parse(sessionStorage.getItem('userData'));
+            const attemptResult = await callApi('checkQuizAttempt', { quizId: quiz.quizid, studentRoll: userData.roll, studentClass: userData.className });
+            if (attemptResult && attemptResult.data.attempted) {
+                showConfirmationModal({ title: 'Already Attempted', message: 'You have already completed this quiz.', okText: 'OK', cancelable: false });
+                return;
+            }
+
+            const detailsResult = await callApi('getQuizDetails', { quizId: quiz.quizid });
+            if (detailsResult && detailsResult.data.length > 0) {
+                resetQuizState();
+                
+                let questions = detailsResult.data;
+                questions.sort(() => Math.random() - 0.5); 
+                questions.forEach(q => {
+                    let options = [q.OptionA, q.OptionB, q.OptionC, q.OptionD];
+                    options.sort(() => Math.random() - 0.5);
+                    [q.OptionA, q.OptionB, q.OptionC, q.OptionD] = options;
+                });
+
+                quizInProgress = true;
+                currentQuizData = {
+                    quizId: quiz.quizid,
+                    title: quiz.quiztitle,
+                    timeLimit: quiz.timelimitminutes,
+                    questions: questions 
+                };
+                allDOMElements.totalQuestions.textContent = currentQuizData.questions.length;
+                showView('quizView');
+                renderQuestion();
+                startTimer(currentQuizData.timeLimit * 60);
+            }
+        }
+
+        function renderQuestion() {
+            const question = currentQuizData.questions[currentQuestionIndex];
+            allDOMElements.questionText.textContent = question.QuestionText;
+            allDOMElements.questionNumber.textContent = currentQuestionIndex + 1;
+            allDOMElements.optionsContainer.innerHTML = '';
+            
+            const options = [question.OptionA, question.OptionB, question.OptionC, question.OptionD];
+            options.forEach(optionText => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'p-4 border border-[var(--border)] rounded-lg cursor-pointer hover:bg-sky-100 dark:hover:bg-sky-900';
+                optionDiv.textContent = optionText;
+                optionDiv.onclick = () => selectAnswer(question.QuestionID, optionText, optionDiv);
+                if (userAnswers[question.QuestionID] === optionText) {
+                    optionDiv.classList.add('bg-sky-200', 'dark:bg-sky-800', 'border-[var(--accent)]');
+                }
+                allDOMElements.optionsContainer.appendChild(optionDiv);
+            });
+
+            allDOMElements.prevQuestionBtn.disabled = currentQuestionIndex === 0;
+            allDOMElements.nextQuestionBtn.style.display = currentQuestionIndex === currentQuizData.questions.length - 1 ? 'none' : 'block';
+            allDOMElements.submitQuizBtn.style.display = currentQuestionIndex === currentQuizData.questions.length - 1 ? 'block' : 'none';
+        }
+
+        function selectAnswer(questionId, answer, element) {
+            userAnswers[questionId] = answer;
+            document.querySelectorAll('#optionsContainer > div').forEach(el => el.classList.remove('bg-sky-200', 'dark:bg-sky-800', 'border-[var(--accent)]'));
+            element.classList.add('bg-sky-200', 'dark:bg-sky-800', 'border-[var(--accent)]');
+        }
+
+        function startTimer(duration) {
+            let timer = duration;
+            quizTimerInterval = setInterval(() => {
+                let minutes = parseInt(timer / 60, 10);
+                let seconds = parseInt(timer % 60, 10);
+                minutes = minutes < 10 ? "0" + minutes : minutes;
+                seconds = seconds < 10 ? "0" + seconds : seconds;
+                allDOMElements.quizTimer.textContent = `${minutes}:${seconds}`;
+                allDOMElements.progressBar.style.width = `${(timer / duration) * 100}%`;
+
+                if (--timer < 0) {
+                    clearInterval(quizTimerInterval);
+                    showConfirmationModal({ title: 'Time Up!', message: 'Your time is up. The quiz will be submitted automatically.', okText: 'OK', cancelable: false, onConfirm: submitAndShowResult });
+                }
+            }, 1000);
+        }
+
+        async function submitAndShowResult() {
+            if (!quizInProgress) return;
+            quizInProgress = false;
+            clearInterval(quizTimerInterval);
+            const userData = JSON.parse(sessionStorage.getItem('userData'));
+            const payload = {
+                quizId: currentQuizData.quizId,
+                studentRoll: userData.roll,
+                studentClass: userData.className,
+                answers: userAnswers
+            };
+            const result = await callApi('submitQuiz', payload);
+            if (result) {
+                lastResultId = result.data.resultId;
+                allDOMElements.finalScore.textContent = result.data.score;
+                allDOMElements.finalTotal.textContent = result.data.total;
+                showView('resultView');
+                renderResultChart(result.data.score, result.data.total);
+                allDOMElements.reviewAnswersBtn.style.display = websiteSettings.allowanswerreview ? 'block' : 'none';
+            }
+        }
+        
+        function renderResultChart(score, total) {
+            const ctx = allDOMElements.resultChartCanvas.getContext('2d');
+            if (resultChart) resultChart.destroy();
+            resultChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: { labels: ['Correct', 'Incorrect'], datasets: [{ data: [score, total - score], backgroundColor: ['#22c55e', '#ef4444'], borderColor: [ 'var(--foreground)' ], borderWidth: 2 }] },
+                options: { responsive: true, cutout: '70%', plugins: { legend: { display: false } } }
+            });
+        }
+        
+        async function openAnswerReviewModal(resultId) {
+            const result = await callApi('getAnswerReviewDetails', { resultId });
+            if(result && result.data.length > 0) {
+                allDOMElements.answerReviewTitle.textContent = "Answer Review";
+                allDOMElements.answerReviewContent.innerHTML = '';
+                result.data.forEach(q => {
+                    const isCorrect = q.iscorrect === true || String(q.iscorrect).toLowerCase() === 'true';
+                    const resultClass = isCorrect ? 'border-green-500' : 'border-red-500';
+                    const resultIcon = isCorrect ? '✔️' : '❌';
+
+                    allDOMElements.answerReviewContent.innerHTML += `
+                        <div class="p-4 border-l-4 ${resultClass} bg-slate-50 dark:bg-slate-800 rounded">
+                            <p class="font-bold">${q.questiontext}</p>
+                            <p class="text-sm mt-2">Your Answer: <span class="font-semibold">${q.submittedanswer}</span> ${resultIcon}</p>
+                            ${!isCorrect ? `<p class="text-sm text-green-600 dark:text-green-400">Correct Answer: <span class="font-semibold">${q.correctanswer}</span></p>` : ''}
+                            ${q.explanation ? `<p class="text-xs mt-1 italic text-slate-500">${q.explanation}</p>` : ''}
+                        </div>
+                    `;
+                });
+                allDOMElements.answerReviewModal.classList.remove('hidden');
+            } else {
+                showConfirmationModal({title: 'Not Available', message: 'Sorry, a detailed review for this result is not available.', okText: 'OK', cancelable: false});
+            }
+        }
+
+        // --- ADMIN: DASHBOARD & TABS ---
+        async function loadAdminDashboard() {
+            const userData = JSON.parse(sessionStorage.getItem('userData'));
+            const result = await callApi('getAdminDashboardData', { role: userData.role });
+            if (result) {
+                adminDashboardCache = result.data;
+                renderAdminDashboardTab();
+                renderAdminTabs();
+            }
+        }
+        
+        function renderAdminTabs() {
+            const { quizzes, clubs, participants, allResults, admins, activityLog, settings } = adminDashboardCache;
+            renderQuizzesTab(quizzes, clubs);
+            renderClubsTab(clubs);
+            renderParticipantsTab(participants);
+            renderResultsTab(allResults);
+            
+            const userData = JSON.parse(sessionStorage.getItem('userData'));
+            if (userData.role === 'SuperAdmin') {
+                renderAdminsTab(admins);
+                renderActivityLogTab(activityLog);
+                renderSettingsTab(settings);
+            }
+        }
+        
+        function renderAdminDashboardTab() {
+            const { stats, quizzes, allResults } = adminDashboardCache;
+            const recentResults = allResults.slice(0, 5);
+
+            document.getElementById('tab-dashboard').innerHTML = `
+                <h1 class="text-3xl font-bold title-font mb-6">Dashboard Overview</h1>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="card !p-6 flex items-center gap-4"><div class="text-3xl p-3 bg-sky-100 dark:bg-sky-900 rounded-full">🎓</div><div><p class="text-slate-500">Total Students</p><p class="text-3xl font-bold">${stats.students}</p></div></div>
+                    <div class="card !p-6 flex items-center gap-4"><div class="text-3xl p-3 bg-amber-100 dark:bg-amber-900 rounded-full">📝</div><div><p class="text-slate-500">Total Quizzes</p><p class="text-3xl font-bold">${stats.quizzes}</p></div></div>
+                    <div class="card !p-6 flex items-center gap-4"><div class="text-3xl p-3 bg-green-100 dark:bg-green-900 rounded-full">🏆</div><div><p class="text-slate-500">Total Submissions</p><p class="text-3xl font-bold">${stats.results}</p></div></div>
+                    <div class="card !p-6 flex items-center gap-4"><div class="text-3xl p-3 bg-indigo-100 dark:bg-indigo-900 rounded-full">🏛️</div><div><p class="text-slate-500">Total Clubs</p><p class="text-3xl font-bold">${stats.clubs}</p></div></div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
+                    <div class="lg:col-span-2 card">
+                        <h3 class="font-bold mb-4">Recent Submissions</h3>
+                        <div class="table-wrapper !shadow-none !border">
+                            <table class="table-auto">
+                                <thead><tr><th>Student</th><th>Quiz</th><th>Score</th><th>Date</th></tr></thead>
+                                <tbody>
+                                    ${recentResults.map(r => `
+                                        <tr>
+                                            <td>${r.StudentName}</td>
+                                            <td>${r.QuizTitle}</td>
+                                            <td class="font-bold">${r.score}</td>
+                                            <td>${new Date(r.timestamp).toLocaleDateString()}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3 class="font-bold mb-4">Quiz Status</h3>
+                        <canvas id="quizStatusChart"></canvas>
+                    </div>
+                </div>
+            `;
+            
+            const activeQuizzes = quizzes.filter(q => q.status === 'Active').length;
+            const pendingQuizzes = quizzes.filter(q => q.status === 'Pending').length;
+            const inactiveQuizzes = quizzes.length - activeQuizzes - pendingQuizzes;
+            
+            const ctx = document.getElementById('quizStatusChart').getContext('2d');
+            if(adminCharts.quizStatus) adminCharts.quizStatus.destroy();
+            adminCharts.quizStatus = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Active', 'Pending', 'Inactive/Completed'],
+                    datasets: [{
+                        data: [activeQuizzes, pendingQuizzes, inactiveQuizzes],
+                        backgroundColor: ['#22c55e', '#f59e0b', '#64748b'],
+                        borderColor: 'var(--foreground)',
+                        borderWidth: 4
+                    }]
+                },
+                options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+            });
+        }
+
+        function renderQuizzesTab(quizzes, clubs) {
+            const clubMap = clubs.reduce((map, club) => { map[club.clubid] = club.clubname; return map; }, {});
+            let content = `<h1 class="text-3xl font-bold title-font mb-6">Manage Quizzes</h1><button id="addQuizBtn" class="action-button !w-auto mb-6">Create New Quiz</button>`;
+            if (quizzes && quizzes.length > 0) {
+                content += `<div class="table-wrapper"><table class="table-auto"><thead><tr><th>Title</th><th>Club</th><th>Status</th><th>Questions</th><th>Time</th><th>Actions</th></tr></thead><tbody>`;
+                quizzes.forEach(q => {
+                    const statusColor = q.status === 'Active' ? 'bg-green-100 text-green-800' : q.status === 'Pending' ? 'bg-yellow-100 text-yellow-800' : 'bg-slate-100 text-slate-800';
+                    content += `
+                        <tr>
+                            <td>${q.quiztitle}</td>
+                            <td>${clubMap[q.clubid] || 'N/A'}</td>
+                            <td><span class="px-2 py-1 text-xs font-semibold rounded-full ${statusColor}">${q.status}</span></td>
+                            <td>${q.totalquestions}</td>
+                            <td>${q.timelimitminutes} min</td>
+                            <td class="flex gap-2 flex-wrap">
+                                <button class="edit-quiz-btn action-button !text-xs !py-1 !px-2" data-quiz-id="${q.quizid}">Edit</button>
+                                <button class="status-quiz-btn action-button !text-xs !py-1 !px-2 !bg-cyan-500" data-quiz-id="${q.quizid}" data-status="${q.status === 'Active' ? 'Inactive' : 'Active'}">${q.status === 'Active' ? 'Deactivate' : 'Activate'}</button>
+                                <button class="delete-quiz-btn action-button !text-xs !py-1 !px-2 !bg-red-500" data-quiz-id="${q.quizid}">Delete</button>
+                            </td>
+                        </tr>`;
+                });
+                content += `</tbody></table></div>`;
+            } else {
+                content += `<p class="text-center text-[var(--text-secondary)]">No quizzes found.</p>`;
+            }
+            document.getElementById('tab-manage-quizzes').innerHTML = content;
+        }
+
+        async function openQuizEditModal(quizId = null) {
+            let quizInfo = {}, questions = [];
+            if (quizId) {
+                const result = await callApi('getQuizForEdit', { quizId });
+                if (!result) return;
+                quizInfo = result.data.quizInfo;
+                questions = result.data.questions;
+            }
+            
+            allDOMElements.quizEditModalTitle.textContent = quizId ? 'Edit Quiz' : 'Create New Quiz';
+            const clubOptions = adminDashboardCache.clubs.map(c => `<option value="${c.clubid}" ${quizInfo.clubid == c.clubid ? 'selected' : ''}>${c.clubname}</option>`).join('');
+
+            allDOMElements.quizEditForm.innerHTML = `
+                <input type="hidden" id="editQuizId" value="${quizId || ''}">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <input type="text" id="editQuizTitle" class="input-field" placeholder="Quiz Title" value="${quizInfo.quiztitle || ''}" required>
+                    <input type="number" id="editQuizTime" class="input-field" placeholder="Time Limit (Minutes)" value="${quizInfo.timelimitminutes || ''}" required>
+                    <select id="editQuizClub" class="input-field" required>${clubOptions}</select>
+                    <input type="text" id="editQuizClasses" class="input-field" placeholder="Assigned Classes (e.g., Class 7,Class 8 or all)" value="${quizInfo.assignedclasses || ''}" required>
+                </div>
+                <hr class="my-4"><h3 class="text-xl font-bold mb-4">Questions</h3>
+                <div id="questions-editor" class="space-y-4 max-h-64 overflow-y-auto pr-2"></div>
+                <button type="button" id="addQuestionBtn" class="action-button !w-auto !bg-slate-500 mt-4">Add Question</button>
+                <div class="flex justify-end gap-4 mt-6">
+                    <button type="button" class="action-button !w-auto !bg-slate-500" onclick="allDOMElements.quizEditModal.classList.add('hidden')">Cancel</button>
+                    <button type="submit" class="action-button !w-auto">Save Quiz</button>
+                </div>
+            `;
+
+            const renderQuestionEditor = (q = {}) => `
+                <div class="question-item p-4 border rounded-lg bg-slate-50 dark:bg-slate-800 relative">
+                    <button type="button" class="remove-question-btn absolute -top-2 -right-2 bg-red-500 text-white rounded-full h-6 w-6 flex items-center justify-center text-xs">&times;</button>
+                    <textarea class="input-field question-text" placeholder="Question Text" required>${q.questiontext || ''}</textarea>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" class="input-field option-a" placeholder="Option A" value="${q.optiona || ''}" required>
+                        <input type="text" class="input-field option-b" placeholder="Option B" value="${q.optionb || ''}" required>
+                        <input type="text" class="input-field option-c" placeholder="Option C" value="${q.optionc || ''}" required>
+                        <input type="text" class="input-field option-d" placeholder="Option D" value="${q.optiond || ''}" required>
+                    </div>
+                    <select class="input-field correct-answer" required>
+                        <option value="A" ${q.correctanswer === 'A' ? 'selected':''}>Correct: A</option><option value="B" ${q.correctanswer === 'B' ? 'selected':''}>Correct: B</option>
+                        <option value="C" ${q.correctanswer === 'C' ? 'selected':''}>Correct: C</option><option value="D" ${q.correctanswer === 'D' ? 'selected':''}>Correct: D</option>
+                    </select>
+                    <textarea class="input-field explanation" placeholder="Explanation (Optional)">${q.explanation || ''}</textarea>
+                </div>`;
+            
+            const questionsEditor = document.getElementById('questions-editor');
+            questions.forEach(q => questionsEditor.innerHTML += renderQuestionEditor(q));
+            if (questions.length === 0) questionsEditor.innerHTML += renderQuestionEditor();
+            
+            document.getElementById('addQuestionBtn').onclick = () => questionsEditor.insertAdjacentHTML('beforeend', renderQuestionEditor());
+            allDOMElements.quizEditModal.classList.remove('hidden');
+        }
+
+        async function saveQuiz(e) {
+            e.preventDefault();
+            const quizId = document.getElementById('editQuizId').value;
+            const quizData = {
+                title: document.getElementById('editQuizTitle').value, timeLimit: document.getElementById('editQuizTime').value,
+                clubId: document.getElementById('editQuizClub').value, assignedClasses: document.getElementById('editQuizClasses').value,
+            };
+            const questions = Array.from(document.querySelectorAll('.question-item')).map(item => ({
+                text: item.querySelector('.question-text').value, optA: item.querySelector('.option-a').value,
+                optB: item.querySelector('.option-b').value, optC: item.querySelector('.option-c').value,
+                optD: item.querySelector('.option-d').value, correct: item.querySelector('.correct-answer').value,
+                explanation: item.querySelector('.explanation').value,
+            }));
+            
+            if (quizId) {
+                await callApi('updateQuiz', { quizId, quizData, questions });
+            } else {
+                const newQuizResult = await callApi('createNewQuiz', {title: quizData.title, clubId: quizData.clubId, timeLimit: quizData.timeLimit, assignedClasses: quizData.assignedClasses});
+                if(newQuizResult) await callApi('updateQuiz', {quizId: newQuizResult.data.quizId, quizData, questions});
+            }
+            allDOMElements.quizEditModal.classList.add('hidden');
+            loadAdminDashboard();
+        }
+
+        async function updateQuizStatus(quizId, status) {
+            showConfirmationModal({
+                title: 'Confirm Status Change', message: `Are you sure you want to change the status to "${status}"?`,
+                onConfirm: async () => { await callApi('updateQuizStatus', { quizId, status }); loadAdminDashboard(); }
+            });
+        }
+
+        function deleteQuiz(quizId) {
+            showConfirmationModal({
+                title: 'Confirm Deletion', message: 'Are you sure you want to delete this quiz and all its questions? This action cannot be undone.',
+                onConfirm: async () => { await callApi('deleteQuiz', { quizId }); loadAdminDashboard(); }
+            });
+        }
+        
+        function renderClubsTab(clubs) {
+            let content = `<h1 class="text-3xl font-bold title-font mb-6">Manage Clubs</h1><button id="addClubBtn" class="action-button !w-auto mb-6">Add New Club</button>`;
+            if (clubs && clubs.length > 0) {
+                content += `<div class="table-wrapper"><table class="table-auto"><thead><tr><th>Logo</th><th>Name</th><th>Club ID</th><th>Actions</th></tr></thead><tbody>`;
+                clubs.forEach(c => {
+                    content += `
+                        <tr>
+                            <td><img src="${c.clublogourl || 'https://placehold.co/40x40/0ea5e9/ffffff?text=C'}" alt="${c.clubname}" class="w-10 h-10 rounded-full object-cover"></td>
+                            <td>${c.clubname}</td>
+                            <td>${c.clubid}</td>
+                            <td class="flex gap-2"><button class="edit-club-btn action-button !text-xs !py-1 !px-2" data-club='${JSON.stringify(c)}'>Edit</button><button class="delete-club-btn action-button !text-xs !py-1 !px-2 !bg-red-500" data-club-id="${c.clubid}">Delete</button></td>
+                        </tr>`;
+                });
+                content += `</tbody></table></div>`;
+            } else { content += `<p>No clubs found.</p>`; }
+            document.getElementById('tab-manage-clubs').innerHTML = content;
+        }
+        
+        function openClubModal(club = null) {
+            allDOMElements.clubForm.reset();
+            allDOMElements.clubId.value = '';
+            if (club) {
+                allDOMElements.clubModalTitle.textContent = 'Edit Club';
+                allDOMElements.clubId.value = club.clubid;
+                allDOMElements.clubName.value = club.clubname;
+                allDOMElements.clubLogo.value = club.clublogourl;
+            } else {
+                allDOMElements.clubModalTitle.textContent = 'Add New Club';
+            }
+            allDOMElements.clubModal.classList.remove('hidden');
+        }
+
+        async function saveClub(e) {
+            e.preventDefault();
+            const clubId = allDOMElements.clubId.value;
+            const payload = { clubName: allDOMElements.clubName.value, clubLogo: allDOMElements.clubLogo.value };
+            if (clubId) {
+                payload.clubId = clubId;
+                await callApi('updateClub', payload);
+            } else {
+                await callApi('addClub', payload);
+            }
+            allDOMElements.clubModal.classList.add('hidden');
+            loadAdminDashboard();
+        }
+
+        function deleteClub(clubId) {
+            showConfirmationModal({ title: 'Confirm Deletion', message: 'Are you sure you want to delete this club?', onConfirm: async () => { await callApi('deleteClub', { clubId }); loadAdminDashboard(); } });
+        }
+
+        function renderParticipantsTab(participants) {
+            const uniqueClasses = [...new Set(participants.map(p => p.Class))].sort();
+            let classOptions = uniqueClasses.map(c => `<option value="${c}">${c}</option>`).join('');
+
+            let content = `
+                <h1 class="text-3xl font-bold title-font mb-6">Manage Participants</h1>
+                <div class="flex justify-between items-center mb-6">
+                    <button id="addParticipantBtn" class="action-button !w-auto">Add New Participant</button>
+                    <div class="flex items-center gap-2">
+                        <label for="classFilter" class="font-semibold">Filter by Class:</label>
+                        <select id="classFilter" class="input-field !w-auto">
+                            <option value="">All Classes</option>
+                            ${classOptions}
+                        </select>
+                    </div>
+                </div>
+                <div id="participantsTableContainer"></div>
+            `;
+            document.getElementById('tab-manage-participants').innerHTML = content;
+            
+            document.getElementById('classFilter').addEventListener('change', (e) => {
+                const selectedClass = e.target.value;
+                const filteredParticipants = selectedClass ? participants.filter(p => p.Class === selectedClass) : participants;
+                renderParticipantsTable(filteredParticipants);
+            });
+            
+            renderParticipantsTable(participants);
+        }
+        
+        function renderParticipantsTable(participants) {
+            const container = document.getElementById('participantsTableContainer');
+            let content = '';
+            if (participants && participants.length > 0) {
+                content += `<div class="table-wrapper"><table class="table-auto"><thead><tr><th>Class</th><th>Roll</th><th>Name</th><th>PIN</th><th>Actions</th></tr></thead><tbody>`;
+                participants.forEach(p => {
+                    content += `
+                        <tr>
+                            <td>${p.Class}</td><td>${p.roll}</td><td>${p.name}</td><td>${p.pin}</td>
+                            <td class="flex gap-2"><button class="edit-participant-btn action-button !text-xs !py-1 !px-2" data-participant='${JSON.stringify(p)}'>Edit</button><button class="delete-participant-btn action-button !text-xs !py-1 !px-2 !bg-red-500" data-roll="${p.roll}" data-class="${p.Class}">Delete</button></td>
+                        </tr>`;
+                });
+                content += `</tbody></table></div>`;
+            } else { content += `<div class="card text-center"><p>No participants found for this selection.</p></div>`; }
+            container.innerHTML = content;
+        }
+
+
+        function openParticipantModal(p = null) {
+            allDOMElements.participantForm.reset();
+            allDOMElements.originalRoll.value = '';
+            if (p) {
+                allDOMElements.participantModalTitle.textContent = 'Edit Participant';
+                allDOMElements.originalRoll.value = p.roll;
+                allDOMElements.participantClass.value = p.Class;
+                allDOMElements.participantRoll.value = p.roll;
+                allDOMElements.participantName.value = p.name;
+                allDOMElements.participantPin.value = p.pin;
+            } else {
+                allDOMElements.participantModalTitle.textContent = 'Add New Participant';
+            }
+            allDOMElements.participantModal.classList.remove('hidden');
+        }
+
+        async function saveParticipant(e) {
+            e.preventDefault();
+            const originalRoll = allDOMElements.originalRoll.value;
+            const payload = {
+                participantClass: allDOMElements.participantClass.value, participantRoll: allDOMElements.participantRoll.value,
+                participantName: allDOMElements.participantName.value, participantPin: allDOMElements.participantPin.value
+            };
+            if (originalRoll) {
+                payload.originalRoll = originalRoll;
+                await callApi('updateParticipant', payload);
+            } else {
+                await callApi('addParticipant', payload);
+            }
+            allDOMElements.participantModal.classList.add('hidden');
+            loadAdminDashboard();
+        }
+
+        function deleteParticipant(roll, pClass) {
+            showConfirmationModal({ title: 'Confirm Deletion', message: `Delete participant with Roll: ${roll} from ${pClass}?`, onConfirm: async () => { await callApi('deleteParticipant', { participantRoll: roll, participantClass: pClass }); loadAdminDashboard(); } });
+        }
+
+        function renderResultsTab(allResults) {
+            let content = `<h1 class="text-3xl font-bold title-font mb-6">Results Dashboard</h1>`;
+            const quizzes = adminDashboardCache.quizzes;
+            if (quizzes && quizzes.length > 0) {
+                const quizOptions = quizzes.map(q => `<option value="${q.quizid}">${q.quiztitle}</option>`).join('');
+                content += `
+                    <div class="mb-6">
+                        <label for="quizResultFilter" class="block mb-2 text-sm font-medium">Select a Quiz to View:</label>
+                        <select id="quizResultFilter" class="input-field">
+                            <option value="">-- View All Quizzes --</option>
+                            ${quizOptions}
+                        </select>
+                    </div>
+                    <div id="quiz-dashboard-content"></div>
+                `;
+            } else {
+                content += `<p>No quizzes found to display results for.</p>`;
+            }
+            document.getElementById('tab-view-results').innerHTML = content;
+            
+            displayQuizResultsDashboard('');
+
+            document.getElementById('quizResultFilter').addEventListener('change', (e) => {
+                displayQuizResultsDashboard(e.target.value);
+            });
+        }
+
+        function displayQuizResultsDashboard(quizId) {
+            const container = document.getElementById('quiz-dashboard-content');
+            const { allResults } = adminDashboardCache;
+            
+            const filteredResults = quizId ? allResults.filter(r => r.quizid == quizId) : allResults;
+
+            if (filteredResults.length === 0) {
+                container.innerHTML = `<div class="card text-center"><p>No results found for this selection.</p></div>`;
+                return;
+            }
+            
+            let totalScore = 0, highScore = 0;
+            let lowScore = filteredResults.length > 0 ? Number(filteredResults[0].score) : 0;
+            
+            filteredResults.forEach(r => {
+                const score = Number(r.score);
+                totalScore += score;
+                if (score > highScore) highScore = score;
+                if (score < lowScore) lowScore = score;
+            });
+            const avgScore = (totalScore / filteredResults.length).toFixed(2);
+
+            filteredResults.sort((a, b) => Number(b.score) - Number(a.score));
+
+            let content = `
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="card !p-6 text-center"><p class="text-slate-500">Participants</p><p class="text-3xl font-bold">${filteredResults.length}</p></div>
+                    <div class="card !p-6 text-center"><p class="text-slate-500">Average Score</p><p class="text-3xl font-bold">${avgScore}</p></div>
+                    <div class="card !p-6 text-center"><p class="text-slate-500">Highest Score</p><p class="text-3xl font-bold">${highScore}</p></div>
+                    <div class="card !p-6 text-center"><p class="text-slate-500">Lowest Score</p><p class="text-3xl font-bold">${lowScore}</p></div>
+                </div>
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl font-bold title-font">Leaderboard</h2>
+                    ${quizId ? `<button class="download-results-btn action-button !w-auto !bg-green-500" data-quiz-id="${quizId}">Download Results</button>` : ''}
+                </div>
+                <div class="table-wrapper"><table class="table-auto"><thead><tr><th>Rank</th><th>Student</th><th>Class</th><th>Roll</th><th>Score</th><th>Action</th></tr></thead><tbody>`;
+            filteredResults.forEach((r, index) => {
+                content += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${r.StudentName}</td>
+                        <td>${r.studentclass}</td>
+                        <td>${r.studentroll}</td>
+                        <td><span class="font-bold text-lg">${r.score}</span></td>
+                        <td><button class="admin-review-btn action-button !w-auto !text-xs !py-1 !px-2" data-result-id="${r.resultid}">View Answers</button></td>
+                    </tr>`;
+            });
+            content += `</tbody></table></div>`;
+            container.innerHTML = content;
+        }
+        
+        async function openQuizAnalysisModal(quizId) {
+            const result = await callApi('getQuizResultAnalysis', { quizId });
+            if(result && result.data) {
+                const { summary, questionAnalysis } = result.data;
+                const quiz = adminDashboardCache.quizzes.find(q => q.quizid == quizId);
+                
+                if (!quiz) {
+                    showConfirmationModal({title: 'Error', message: 'Could not find quiz details for analysis.', okText: 'OK', cancelable: false});
+                    return;
+                }
+
+                allDOMElements.quizAnalysisTitle.textContent = `Analysis for: ${quiz.quiztitle}`;
+
+                let content = `
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6 text-center">
+                        <div class="card !p-4"><p class="text-sm text-slate-500">Participants</p><p class="text-2xl font-bold">${summary.participants}</p></div>
+                        <div class="card !p-4"><p class="text-sm text-slate-500">Avg Score</p><p class="text-2xl font-bold">${summary.avgScore}</p></div>
+                        <div class="card !p-4"><p class="text-sm text-slate-500">High Score</p><p class="text-2xl font-bold">${summary.highScore}</p></div>
+                        <div class="card !p-4"><p class="text-sm text-slate-500">Low Score</p><p class="text-2xl font-bold">${summary.lowScore}</p></div>
+                    </div>
+                    <div class="table-wrapper"><table class="table-auto">
+                        <thead><tr><th>Question</th><th>Correct</th><th>Incorrect</th><th>Not Answered</th><th>Accuracy</th></tr></thead>
+                        <tbody>`;
+                
+                questionAnalysis.forEach(q => {
+                    const accuracy = q.total > 0 ? ((q.correct / q.total) * 100).toFixed(1) : 0;
+                    const accuracyColor = accuracy > 70 ? 'text-green-600' : accuracy > 40 ? 'text-yellow-600' : 'text-red-600';
+                    content += `
+                        <tr>
+                            <td class="text-sm">${q.questionText}</td>
+                            <td>${q.correct}</td>
+                            <td>${q.incorrect}</td>
+                            <td>${q.notanswered}</td>
+                            <td class="font-bold ${accuracyColor}">${accuracy}%</td>
+                        </tr>
+                    `;
+                });
+
+                content += `</tbody></table></div>`;
+                allDOMElements.quizAnalysisContent.innerHTML = content;
+                allDOMElements.quizAnalysisModal.classList.remove('hidden');
+            }
+        }
+        
+        function renderAdminsTab(admins) {
+            let content = `<h1 class="text-3xl font-bold title-font mb-6">Admin Management</h1><button id="addAdminBtn" class="action-button !w-auto mb-6">Add New Admin</button>`;
+            if (admins && admins.length > 0) {
+                content += `<div class="table-wrapper"><table class="table-auto"><thead><tr><th>Admin ID</th><th>Name</th><th>Role</th><th>Assigned Classes</th><th>Actions</th></tr></thead><tbody>`;
+                admins.forEach(a => {
+                    content += `
+                        <tr><td>${a.adminid}</td><td>${a.name}</td><td>${a.role}</td><td>${a.assignedclasses || 'All'}</td>
+                        <td class="flex gap-2"><button class="edit-admin-btn action-button !text-xs !py-1 !px-2" data-admin='${JSON.stringify(a)}'>Edit</button><button class="delete-admin-btn action-button !text-xs !py-1 !px-2 !bg-red-500" data-admin-id="${a.adminid}">Delete</button></td></tr>`;
+                });
+                content += `</tbody></table></div>`;
+            } else { content += `<p>No admins found.</p>`; }
+            document.getElementById('tab-manage-admins').innerHTML = content;
+        }
+
+        function openAdminModal(admin = null) {
+            allDOMElements.adminForm.reset();
+            allDOMElements.originalAdminId.value = '';
+            allDOMElements.formAdminPassword.placeholder = "Password";
+            if (admin) {
+                allDOMElements.adminModalTitle.textContent = 'Edit Admin';
+                allDOMElements.originalAdminId.value = admin.adminid;
+                allDOMElements.formAdminId.value = admin.adminid;
+                allDOMElements.formAdminName.value = admin.name;
+                allDOMElements.formAdminRole.value = admin.role;
+                allDOMElements.formAdminClasses.value = admin.assignedclasses || '';
+                allDOMElements.formAdminPassword.placeholder = "Leave blank to keep unchanged";
+            } else {
+                allDOMElements.adminModalTitle.textContent = 'Add New Admin';
+            }
+            allDOMElements.adminModal.classList.remove('hidden');
+        }
+
+        async function saveAdmin(e) {
+            e.preventDefault();
+            const originalAdminId = allDOMElements.originalAdminId.value;
+            const payload = {
+                adminId: allDOMElements.formAdminId.value, name: allDOMElements.formAdminName.value,
+                password: allDOMElements.formAdminPassword.value, role: allDOMElements.formAdminRole.value,
+                assignedClasses: allDOMElements.formAdminClasses.value
+            };
+            if (originalAdminId) {
+                payload.originalAdminId = originalAdminId;
+                await callApi('updateAdmin', payload);
+            } else {
+                await callApi('addAdmin', payload);
+            }
+            allDOMElements.adminModal.classList.add('hidden');
+            loadAdminDashboard();
+        }
+
+        function deleteAdmin(adminId) {
+            showConfirmationModal({ title: 'Confirm Deletion', message: `Are you sure you want to delete admin: ${adminId}?`, onConfirm: async () => { await callApi('deleteAdmin', { adminId }); loadAdminDashboard(); } });
+        }
+
+        function renderActivityLogTab(log) {
+            let content = `<h1 class="text-3xl font-bold title-font mb-6">Activity Log</h1>`;
+            if (log && log.length > 0) {
+                content += `<div class="table-wrapper"><table class="table-auto"><thead><tr><th>Timestamp</th><th>Admin</th><th>Action</th><th>Details</th></tr></thead><tbody>`;
+                log.forEach(l => {
+                    content += `<tr><td>${new Date(l.timestamp).toLocaleString()}</td><td>${l.adminname} (${l.adminid})</td><td>${l.action}</td><td class="text-xs">${l.details}</td></tr>`;
+                });
+                content += `</tbody></table></div>`;
+            } else { content += `<p>No activity recorded.</p>`; }
+            document.getElementById('tab-activity-log').innerHTML = content;
+        }
+
+        function renderSettingsTab(settings) {
+            document.getElementById('tab-website-settings').innerHTML = `
+                <h1 class="text-3xl font-bold title-font mb-6">Website Settings</h1>
+                <form id="settingsForm" class="card space-y-6">
+                    <div>
+                        <h3 class="font-bold text-lg mb-2">General Settings</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <input type="text" name="portalTitle" class="input-field" placeholder="Portal Title" value="${settings.portaltitle || ''}">
+                            <input type="text" name="portalAnnouncement" class="input-field" placeholder="Portal Announcement" value="${settings.portalannouncement || ''}">
+                            <input type="text" name="schoolLogoURL" class="input-field" placeholder="School Logo URL" value="${settings.schoollogourl || ''}">
+                            <input type="color" name="themeColorPrimary" class="input-field !p-1" value="${settings.themecolorprimary || '#0ea5e9'}">
+                            <textarea name="loginPageMessage" class="input-field md:col-span-2" placeholder="Login Page Message">${settings.loginpagemessage || ''}</textarea>
+                            <textarea name="dashboardWelcomeMessage" class="input-field md:col-span-2" placeholder="Dashboard Welcome Message">${settings.dashboardwelcomemessage || ''}</textarea>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg mb-2">Quiz Rules</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="flex items-center gap-2"><input type="checkbox" id="allowAnswerReview" name="allowAnswerReview" ${settings.allowanswerreview ? 'checked' : ''}><label for="allowAnswerReview">Allow Answer Review for Students</label></div>
+                            <div class="flex items-center gap-2"><input type="checkbox" id="allowMultipleAttempts" name="allowMultipleAttempts" ${settings.allowmultipleattempts ? 'checked' : ''}><label for="allowMultipleAttempts">Allow Multiple Attempts</label></div>
+                            <div class="flex items-center gap-2 opacity-50"><input type="number" class="input-field !w-24" disabled><label>Seconds per Question (Coming Soon)</label></div>
+                        </div>
+                    </div>
+                    <button type="submit" class="action-button">Save Settings</button>
+                </form>
+            `;
+        }
+
+        async function saveSettings(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const payload = {};
+            for (let [key, value] of formData.entries()) {
+                payload[key] = value;
+            }
+            ['allowAnswerReview', 'allowMultipleAttempts'].forEach(key => {
+                const el = e.target.querySelector(`[name=${key}]`);
+                if (el) payload[key] = el.checked;
+            });
+            await callApi('updateWebsiteSettings', payload);
+            showConfirmationModal({title: 'Success', message: 'Settings updated successfully!', okText: 'OK', cancelable: false});
+            loadAdminDashboard();
+        }
+        
+        function downloadQuizResults(quizId) {
+            const { allResults, quizzes } = adminDashboardCache;
+            const quiz = quizzes.find(q => q.quizid == quizId);
+            const quizTitle = quiz ? quiz.quiztitle.replace(/[^a-z0-9]/gi, '_') : 'Results';
+
+            const filteredResults = allResults
+                .filter(r => r.quizid == quizId)
+                .sort((a, b) => Number(b.score) - Number(a.score));
+
+            let csvContent = "data:text/csv;charset=utf-8,";
+            const headers = ["Rank", "Student Name", "Class", "Roll", "Score"];
+            csvContent += headers.join(",") + "\r\n";
+
+            filteredResults.forEach((r, index) => {
+                const row = [
+                    index + 1,
+                    `"${r.StudentName.replace(/"/g, '""')}"`,
+                    r.studentclass,
+                    r.studentroll,
+                    r.score
+                ];
+                csvContent += row.join(",") + "\r\n";
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `${quizTitle}_Results.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+        
+        // --- EVENT LISTENERS ---
+        document.addEventListener('DOMContentLoaded', checkSession);
+        
+        if (allDOMElements['theme-toggle']) {
+            if (localStorage.getItem('theme') === 'dark') {
+                document.documentElement.classList.add('dark');
+                allDOMElements['theme-toggle'].checked = true;
+            }
+            allDOMElements['theme-toggle'].addEventListener('change', function() {
+                document.documentElement.classList.toggle('dark', this.checked);
+                localStorage.setItem('theme', this.checked ? 'dark' : 'light');
+            });
+        }
+
+        allDOMElements.logoutButton.addEventListener('click', () => { sessionStorage.clear(); window.location.reload(); });
+        allDOMElements.studentLoginForm.addEventListener('submit', async e => {
+            e.preventDefault();
+            allDOMElements.loginError.classList.add('hidden');
+            const payload = { className: allDOMElements.studentClass.value, roll: allDOMElements.studentRoll.value.trim(), pin: allDOMElements.studentPin.value.trim() };
+            const result = await callApi('studentLogin', payload);
+            if (result) { sessionStorage.setItem('userType', 'student'); sessionStorage.setItem('userData', JSON.stringify(result.data)); checkSession(); }
+        });
+        allDOMElements.adminLoginButton.addEventListener('click', () => allDOMElements.adminLoginModal.classList.remove('hidden'));
+        allDOMElements.closeAdminModal.addEventListener('click', () => allDOMElements.adminLoginModal.classList.add('hidden'));
+        allDOMElements.adminLoginForm.addEventListener('submit', async e => {
+            e.preventDefault();
+            allDOMElements.adminLoginError.classList.add('hidden');
+            const payload = { adminId: allDOMElements.adminId.value.trim(), password: allDOMElements.adminPassword.value.trim() };
+            const result = await callApi('adminLogin', payload);
+            if (result) { 
+                result.data.id = allDOMElements.adminId.value.trim();
+                sessionStorage.setItem('userType', 'admin'); 
+                sessionStorage.setItem('userData', JSON.stringify(result.data)); 
+                allDOMElements.adminLoginModal.classList.add('hidden'); 
+                checkSession(); 
+            }
+        });
+        
+        allDOMElements.nextQuestionBtn.addEventListener('click', () => { if(currentQuestionIndex < currentQuizData.questions.length - 1) { currentQuestionIndex++; renderQuestion(); } });
+        allDOMElements.prevQuestionBtn.addEventListener('click', () => { if(currentQuestionIndex > 0) { currentQuestionIndex--; renderQuestion(); } });
+        allDOMElements.submitQuizBtn.addEventListener('click', () => {
+            const unanswered = currentQuizData.questions.filter(q => !userAnswers.hasOwnProperty(q.QuestionID)).length;
+            if (unanswered > 0) {
+                showConfirmationModal({ title: 'Unanswered Questions', message: `You have ${unanswered} unanswered questions. Are you sure you want to submit?`, onConfirm: submitAndShowResult });
+            } else {
+                submitAndShowResult();
+            }
+        });
+        
+        allDOMElements.backToDashboardBtn.addEventListener('click', checkSession);
+        allDOMElements.reviewAnswersBtn.addEventListener('click', () => openAnswerReviewModal(lastResultId));
+        allDOMElements.closeAnswerReviewModal.addEventListener('click', () => allDOMElements.answerReviewModal.classList.add('hidden'));
+        allDOMElements.closeQuizAnalysisModal.addEventListener('click', () => allDOMElements.quizAnalysisModal.classList.add('hidden'));
+        
+        document.querySelector('#adminSidebar nav').addEventListener('click', e => {
+            if (e.target.closest('.sidebar-link')) {
+                e.preventDefault();
+                const link = e.target.closest('.sidebar-link');
+                const tab = link.dataset.tab;
+                document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+                document.querySelectorAll('.admin-tab-content').forEach(content => content.classList.add('hidden'));
+                document.getElementById(`tab-${tab}`).classList.remove('hidden');
+            }
+        });
+
+        document.getElementById('studentDashboardContent').addEventListener('click', e => {
+            const reviewBtn = e.target.closest('.student-review-btn');
+            if (reviewBtn) {
+                openAnswerReviewModal(reviewBtn.dataset.resultId);
+            }
+        });
+
+        document.querySelector('.flex-1.p-8.overflow-y-auto').addEventListener('click', e => {
+            const addQuizBtn = e.target.closest('#addQuizBtn');
+            const editQuizBtn = e.target.closest('.edit-quiz-btn');
+            const statusQuizBtn = e.target.closest('.status-quiz-btn');
+            const deleteQuizBtn = e.target.closest('.delete-quiz-btn');
+            const removeQuestionBtn = e.target.closest('.remove-question-btn');
+            const addClubBtn = e.target.closest('#addClubBtn');
+            const editClubBtn = e.target.closest('.edit-club-btn');
+            const deleteClubBtn = e.target.closest('.delete-club-btn');
+            const addParticipantBtn = e.target.closest('#addParticipantBtn');
+            const editParticipantBtn = e.target.closest('.edit-participant-btn');
+            const deleteParticipantBtn = e.target.closest('.delete-participant-btn');
+            const addAdminBtn = e.target.closest('#addAdminBtn');
+            const editAdminBtn = e.target.closest('.edit-admin-btn');
+            const deleteAdminBtn = e.target.closest('.delete-admin-btn');
+            const analysisBtn = e.target.closest('.view-analysis-btn');
+            const adminReviewBtn = e.target.closest('.admin-review-btn');
+            const downloadBtn = e.target.closest('.download-results-btn');
+
+            if (addQuizBtn) openQuizEditModal();
+            else if (editQuizBtn) openQuizEditModal(editQuizBtn.dataset.quizId);
+            else if (statusQuizBtn) updateQuizStatus(statusQuizBtn.dataset.quizId, statusQuizBtn.dataset.status);
+            else if (deleteQuizBtn) deleteQuiz(deleteQuizBtn.dataset.quizId);
+            else if (removeQuestionBtn) removeQuestionBtn.closest('.question-item').remove();
+            else if (addClubBtn) openClubModal();
+            else if (editClubBtn) openClubModal(JSON.parse(editClubBtn.dataset.club));
+            else if (deleteClubBtn) deleteClub(deleteClubBtn.dataset.clubId);
+            else if (addParticipantBtn) openParticipantModal();
+            else if (editParticipantBtn) openParticipantModal(JSON.parse(editParticipantBtn.dataset.participant));
+            else if (deleteParticipantBtn) deleteParticipant(deleteParticipantBtn.dataset.roll, deleteParticipantBtn.dataset.class);
+            else if (addAdminBtn) openAdminModal();
+            else if (editAdminBtn) openAdminModal(JSON.parse(editAdminBtn.dataset.admin));
+            else if (deleteAdminBtn) deleteAdmin(deleteAdminBtn.dataset.adminId);
+            else if (analysisBtn) openQuizAnalysisModal(analysisBtn.dataset.quizId);
+            else if (adminReviewBtn) openAnswerReviewModal(adminReviewBtn.dataset.resultId);
+            else if (downloadBtn) downloadQuizResults(downloadBtn.dataset.quizId);
+        });
+
+        allDOMElements.activeQuizzesTabBtn.addEventListener('click', () => {
+            allDOMElements.activeQuizzesContent.classList.remove('hidden');
+            allDOMElements.myResultsContent.classList.add('hidden');
+            allDOMElements.activeQuizzesTabBtn.classList.add('active');
+            allDOMElements.myResultsTabBtn.classList.remove('active');
+        });
+        allDOMElements.myResultsTabBtn.addEventListener('click', () => {
+            allDOMElements.activeQuizzesContent.classList.add('hidden');
+            allDOMElements.myResultsContent.classList.remove('hidden');
+            allDOMElements.activeQuizzesTabBtn.classList.remove('active');
+            allDOMElements.myResultsTabBtn.classList.add('active');
+        });
+
+        allDOMElements.quizEditForm.addEventListener('submit', saveQuiz);
+        allDOMElements.closeQuizEditModal.addEventListener('click', () => allDOMElements.quizEditModal.classList.add('hidden'));
+        allDOMElements.clubForm.addEventListener('submit', saveClub);
+        allDOMElements.closeClubModalBtn.addEventListener('click', () => allDOMElements.clubModal.classList.add('hidden'));
+        allDOMElements.participantForm.addEventListener('submit', saveParticipant);
+        allDOMElements.closeParticipantModalBtn.addEventListener('click', () => allDOMElements.participantModal.classList.add('hidden'));
+        allDOMElements.adminForm.addEventListener('submit', saveAdmin);
+        allDOMElements.closeAdminModalBtn.addEventListener('click', () => allDOMElements.adminModal.classList.add('hidden'));
+        document.addEventListener('submit', e => { if (e.target.id === 'settingsForm') saveSettings(e); });
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && quizInProgress) {
+                submitAndShowResult();
+                showConfirmationModal({ 
+                    title: 'Quiz Submitted', 
+                    message: 'You switched tabs during the quiz, and it has been automatically submitted as per the rules.', 
+                    okText: 'OK', 
+                    cancelable: false 
+                });
+            }
+        });
+
+    </script>
+</body>
+</html>
